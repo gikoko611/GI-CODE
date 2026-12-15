@@ -20,7 +20,7 @@ Thank you for helping improve GIcode. Focused bug fixes, reproducible reports, t
 Build and test locally:
 
 ```bash
-gradle --no-daemon testRedmi9aDebug assembleRedmi9aDebug assembleUniversalDebug
+gradle --no-daemon testRedmi9aDebugUnitTest testUniversalDebugUnitTest assembleRedmi9aDebug assembleUniversalDebug
 ```
 
 Build release variants for local verification:

@@ -50,7 +50,7 @@ If no release is listed, use the Actions artifacts from a successful [APK Build]
 Requirements: JDK 17, Android SDK Platform 35, Android Build Tools 35.0.0 and Gradle 8.9.
 
 ```bash
-gradle --no-daemon testRedmi9aDebug assembleRedmi9aDebug assembleUniversalDebug
+gradle --no-daemon testRedmi9aDebugUnitTest testUniversalDebugUnitTest assembleRedmi9aDebug assembleUniversalDebug
 ```
 
 To build the release variants:
