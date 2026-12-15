@@ -1,174 +1,122 @@
-<div align="center">
+# GIcode — Android-first AI Agent Workspace
 
-<img src="assets/branding/gicode_readme_hero.svg" alt="GIcode — Universal AI Agent" width="100%"/>
+[![Android CI](https://github.com/gikoko611/GI-CODE/actions/workflows/ci.yml/badge.svg)](https://github.com/gikoko611/GI-CODE/actions/workflows/ci.yml)
+[![APK Build](https://github.com/gikoko611/GI-CODE/actions/workflows/android-apk.yml/badge.svg)](https://github.com/gikoko611/GI-CODE/actions/workflows/android-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Android 10+](https://img.shields.io/badge/Android-10%2B-brightgreen.svg)](#device-editions)
 
-# GIcode — GOD MODE AI AGENT
+GIcode is an Android-first AI agent workspace focused on mobile coding assistance, provider-connected chat, local project workspaces and extensible skills.
 
-### Your Android-first AI command center.
+> **Project status:** GIcode is under active development. The repository contains working application modules and architecture for integrations that are still being implemented. A registered tool, roadmap item or skill does not imply that an end-to-end runtime is available. See the capability table below and verify each build's release notes.
 
-[![Build](https://github.com/gikoko611/GI-CODE/actions/workflows/android-apk.yml/badge.svg)](https://github.com/gikoko611/GI-CODE/actions/workflows/android-apk.yml)
-[![Latest Release](https://img.shields.io/github/v/release/gikoko611/GI-CODE?style=for-the-badge&color=39ff88&label=RELEASE)](https://github.com/gikoko611/GI-CODE/releases)
-[![License](https://img.shields.io/badge/license-MIT-39ff88?style=for-the-badge)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-10%2B-39ff88?style=for-the-badge&logo=android&logoColor=black)](#device-editions)
+## Device editions
 
-**AI Chat · Agent Modes · Skills · Universal Tools · Workspace · Termux · MCP-ready Architecture**
-
-[Download Releases](https://github.com/gikoko611/GI-CODE/releases) · [Build Status](https://github.com/gikoko611/GI-CODE/actions) · [Report an Issue](https://github.com/gikoko611/GI-CODE/issues)
-
-</div>
-
----
-
-## ◈ About GIcode
-
-GIcode is an Android-first AI agent workspace designed to bring coding assistance, project workflows, device-aware tools and extensible skills into one mobile application.
-
-It combines an OpenAI-compatible model interface with a local workspace, a skill library and a permission-aware Universal Tool System. The architecture is designed for gradual expansion: tools are only advertised as executable when their runtime adapter is actually connected.
-
-> **Honest capability note:** A registered tool or installed skill does not automatically mean its runtime is available. Check the in-app tool status and the release notes for what is operational in each build.
-
-## ◈ Device Editions
-
-| Edition | Supported devices | ABI target | Install package |
+| Edition | Intended devices | ABI filters | Application ID |
 |---|---|---|---|
-| **Redmi 9A Edition** | Redmi 9A / Android 10+ | `armeabi-v7a` only | `com.gikoko.gicode.redmi9a` |
-| **Universal Edition** | Android 10+ devices | ARMv7, ARM64, x86, x86_64 package filters | `com.gikoko.gicode.universal` |
+| Redmi 9A | Xiaomi Redmi 9A / compatible 32-bit ARM devices | `armeabi-v7a` | `com.gikoko.gicode.redmi9a` |
+| Universal | Other supported Android devices | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` | `com.gikoko.gicode.universal` |
 
-- Choose **Redmi 9A Edition** for the Redmi 9A (32-bit ARMv7).
-- Choose **Universal Edition** for other supported Android devices.
-- The two editions use different application IDs, so they can be installed side-by-side.
-- Universal ABI filters describe packaged native-library targets; compatibility still depends on Android version, device architecture and any native libraries used by future features.
+Both variants currently declare Android 10 (API 29) as their minimum and target API. The APKs are intended for direct installation/testing; this target configuration is **not a Google Play publication claim**. Play distribution requires a separate target-SDK and behavior-compatibility review.
 
-## ◈ Feature Matrix
+## Current capability matrix
 
-| Module | Current capability |
+| Area | Implemented capability / limitation |
 |---|---|
-| AI Chat | OpenAI-compatible `/chat/completions` provider |
-| Model discovery | Dynamic `/models` lookup |
-| Agent modes | Ask, Plan, Code, Debug, Review, Refactor |
-| Skill Library | Bundled, imported and locally installed `SKILL.md` |
-| Online Skill Registry | Search, review and install supported SkillMD entries |
-| Workspace | SAF folder access, list, read, search, write and delete flows |
-| History | Local SQLite chat history |
-| Secret storage | Android Keystore-backed encrypted secret storage |
-| Universal Tool System | Tool registry, risk levels, approval gate and audit records |
-| Termux | App handoff; direct command runtime requires a separate bridge |
-| MCP / GitHub / Media | Extensible integration points; runtime status must be checked in-app |
-| Blender | Blender scripting guidance; local rendering requires an installed Blender runtime |
+| AI chat | OpenAI-compatible chat-completions provider integration |
+| Model discovery | Provider model-list lookup where supported |
+| Agent modes | Ask, Plan, Code, Debug, Review and Refactor |
+| Skills | Bundled/imported skill instructions and SkillMD text discovery |
+| Workspace | Android Storage Access Framework-based file operations |
+| Chat history | Local conversation persistence |
+| Secret storage | Android Keystore-backed encrypted values |
+| Universal Tool System | Tool definitions, risk classification, approval checks and bounded audit history |
+| Termux | App handoff; a full command execution bridge is not yet generally available |
+| MCP / GitHub / media | Integration architecture or guidance; verify runtime availability in each build |
+| Blender | Scripting assistance; local rendering requires an external Blender runtime |
 
-## ◈ Architecture
+Skills are instruction documents. They do not independently grant Android permissions or execute downloaded scripts. Review third-party skill content and licensing before importing it.
 
-```mermaid
-flowchart TD
-    U[User] --> UI[GIcode Android UI]
-    UI --> A[Agent Core]
-    A --> M[OpenAI-compatible Model]
-    M --> P[Plan / Tool Call]
-    P --> G[Risk & Approval Gate]
-    G --> R[Universal Tool Router]
-    R --> W[SAF Workspace]
-    R --> S[Skill Library]
-    R --> T[Termux Adapter]
-    R --> C[GitHub / MCP / Online]
-    R --> V[Media Runtime]
-    W --> O[Bounded Tool Results]
-    S --> O
-    T --> O
-    C --> O
-    V --> O
-    O --> M
-    M --> UI
+## Install and releases
+
+1. Visit [GitHub Releases](https://github.com/gikoko611/GI-CODE/releases).
+2. Select the APK matching the device.
+3. On a Redmi 9A, choose the **Redmi9A ARMv7** asset.
+4. Review the release notes and SHA-256 checksum before installation.
+
+If no release is listed, use the Actions artifacts from a successful [APK Build](https://github.com/gikoko611/GI-CODE/actions/workflows/android-apk.yml) run. Workflow artifacts are temporary CI outputs, not permanent releases.
+
+## Build from source
+
+Requirements: JDK 17, Android SDK Platform 35, Android Build Tools 35.0.0 and Gradle 8.9.
+
+```bash
+gradle --no-daemon testRedmi9aDebug assembleRedmi9aDebug assembleUniversalDebug
 ```
 
-## ◈ Install
+To build the release variants:
 
-1. Open [GitHub Releases](https://github.com/gikoko611/GI-CODE/releases).
-2. Download the APK that matches your device.
-3. Allow installation from your browser or file manager if Android asks.
-4. Install and open GIcode.
-5. Add your OpenAI-compatible provider Base URL, API key and model in Settings.
+```bash
+gradle --no-daemon assembleRedmi9aRelease assembleUniversalRelease
+```
 
-**Redmi 9A:** Install the **Redmi9A ARMv7** APK, not the Universal APK.
+GitHub Actions runs the automated checks and builds both device editions. Pull requests run the CI workflow. Pushes to `main` and version tags run the APK build workflow.
 
-## ◈ Security & Permissions
+## Security and privacy
 
-- Workspace access uses Android's Storage Access Framework and user-selected folders.
-- Destructive workspace operations require confirmation.
-- Provider API keys are intended to be stored using Android Keystore-backed encryption.
-- Accessibility automation must be enabled by the user in Android Settings and must remain visible and user-directed.
-- Never install untrusted skills blindly. Review their source and contents first.
-- Skills are instruction files; they do not grant permissions or execute scripts by themselves.
+- Workspace access is based on user-selected Android Storage Access Framework folders.
+- Destructive workspace operations are intended to require explicit confirmation.
+- Provider credentials are intended to use Android Keystore-backed encryption; do not place API keys in source files, issues or pull requests.
+- Network integrations use HTTPS endpoints in the current registry client.
+- Treat remote skills, prompts, model output and repository content as untrusted input.
+- Accessibility automation, when enabled, must be explicitly granted by the device owner and used transparently.
+- See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
-## ◈ Build from Source
+## Contributing
 
-The project uses GitHub Actions so an Android development PC is not required.
+Bug reports, reproducible test cases, documentation improvements and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not submit secrets, private user data, generated build outputs or unlicensed third-party content.
 
-1. Fork or clone this repository.
-2. Open **Actions → GIcode Dual APK Build & Release**.
-3. Select **Run workflow**.
-4. Download the two APK artifacts after the workflow succeeds.
+## Roadmap
 
-Tag pushes matching `v*` trigger GitHub Release publishing after both APKs pass build and signature verification.
-
-## ◈ Project Configuration
-
-| Setting | Value |
-|---|---|
-| Package namespace | `com.gikoko.gicode` |
-| Version | `0.0.1` |
-| Minimum Android | Android 10 (API 29) |
-| Compile SDK | 35 |
-| Java / Kotlin target | 17 |
-| Build system | Gradle 8.9 / Android Gradle Plugin |
-| CI | GitHub Actions |
-
-## ◈ Roadmap
-
-- [x] Android-first app shell and cyber UI
+- [x] Android application shell and device-specific APK flavors
 - [x] Provider settings and model discovery
-- [x] Agent modes and chat history
-- [x] SAF workspace and encrypted secret store
-- [x] Skill library and online skill discovery
-- [x] Universal Tool System registry and risk model
-- [ ] Full provider-neutral tool-calling execution loop
-- [ ] Explicit Termux command bridge and allowlist
+- [x] Agent modes and local chat history
+- [x] SAF workspace and encrypted secret storage
+- [x] Skill library and remote text discovery
+- [x] Tool registry, risk levels and approval model
+- [ ] Complete provider-neutral tool-calling loop
+- [ ] Explicit Termux command bridge with user-configurable allowlist
 - [ ] Production MCP client and server configuration
 - [ ] GitHub repository operations runtime
 - [ ] FFmpeg media execution and render queue
-- [ ] Persistent release signing key and reproducible signed updates
+- [ ] Persistent private release signing and upgrade-safe production releases
 
-## ◈ Release Signing Notice
+Roadmap checkboxes describe project status, not a guarantee or release date.
 
-The initial CI release workflow uses the runner's Android debug signing key so the generated APKs are signed and installable for testing. This is **not a permanent production signing identity**. Before publishing upgradeable future releases, configure a private, persistent release keystore through GitHub Actions Secrets. Never commit a keystore or passwords to this repository.
+## Project configuration
 
-## ◈ Contact & Community
+| Setting | Value |
+|---|---|
+| Namespace | `com.gikoko.gicode` |
+| Current version | `0.0.1` |
+| Minimum Android | API 29 / Android 10 |
+| Compile SDK | 35 |
+| Java / Kotlin target | 17 |
+| Gradle | 8.9 |
+| License | MIT |
 
-<div align="center">
+## Release signing
 
-| <img src="https://img.shields.io/badge/GMAIL-Contact%20by%20Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail"/> | <img src="https://img.shields.io/badge/FACEBOOK-Connect-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook"/> | <img src="https://img.shields.io/badge/GITHUB-Source%20Code-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/> |
-|---|---|---|
-| [gikoko611@gmail.com](mailto:gikoko611@gmail.com) | [Facebook Profile](https://www.facebook.com/share/198EM2iFMg/) | [GIcode Repository](https://github.com/gikoko611/GI-CODE) |
+The current CI fallback uses the Android debug signing configuration so test APKs can be installed. Debug signing is **not a durable production signing identity**: future APKs signed with a different key cannot update an existing installation. Before distributing upgradeable production releases, configure a private release keystore and credentials in GitHub Actions Secrets, update the release signing configuration, and verify key continuity. Never commit keystores or passwords.
 
-**Questions · Feedback · Collaboration · Bug Reports**
+## Maintainer
 
-</div>
+Maintained by [@gikoko611](https://github.com/gikoko611).
 
-## ◈ License
+## License
 
-GIcode is released under the **MIT License**.
-
-You are free to use, copy, modify, merge, publish, distribute, sublicense and/or sell copies of the software, subject to the terms in the [LICENSE](LICENSE) file.
-
-**Copyright © 2026 I KO KO**
-
-Imported skills, third-party libraries and other upstream materials may have their own licenses and attribution requirements. Those terms remain applicable to the respective materials.
+GIcode is distributed under the [MIT License](LICENSE). Third-party dependencies, imported skills and bundled upstream materials may have separate license and attribution terms.
 
 ---
 
-<div align="center">
-
-**GIcode — Think. Build. Automate.**
-
-<sub>Designed for mobile creators and developers · Powered by I KO KO</sub>
-
-</div>
+**GIcode — Think. Build. Automate.**  
+*Powered by I KO KO*
