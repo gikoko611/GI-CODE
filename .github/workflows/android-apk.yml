@@ -1,21 +1,23 @@
-name: GIcode Dual APK Build & Release
+name: GIcode Dual APK Build
 
 on:
   push:
-    branches: [ main ]
-    tags: [ "v*" ]
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: gicode-dual-apk-${{ github.ref }}
+  group: gicode-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build Redmi 9A + Universal APKs
+    name: Build and verify Redmi 9A + Universal APKs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,10 +33,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! command -v convert >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y imagemagick
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick
           mkdir -p app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/res/drawable-nodpi
           convert assets/branding/gicode_icon_512.png -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert assets/branding/gicode_icon_512.png -resize 72x72 app/src/main/res/mipmap-hdpi/ic_launcher.png
@@ -49,21 +49,36 @@ jobs:
         run: |
           set -euo pipefail
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found under $ANDROID_HOME"; exit 1; fi
-          yes | "$SDKMANAGER" --licenses || true
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-      - name: Install Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Determine artifact version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          fi
+          test -n "$VERSION"
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Build both release APKs
         run: gradle --no-daemon assembleRedmi9aRelease assembleUniversalRelease
 
-      - name: Verify APK signatures and package outputs
+      - name: Verify APKs and generate checksums
         shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -euo pipefail
           REDMI="app/build/outputs/apk/redmi9a/release/app-redmi9a-release.apk"
@@ -71,43 +86,46 @@ jobs:
           test -s "$REDMI"
           test -s "$UNIVERSAL"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$REDMI"
           "$APKSIGNER" verify --verbose "$UNIVERSAL"
           mkdir -p release
-          cp "$REDMI" release/GIcode-v0.0.1-Redmi9A-ARMv7.apk
-          cp "$UNIVERSAL" release/GIcode-v0.0.1-Universal.apk
-          sha256sum release/*.apk | tee release/SHA256SUMS.txt
+          cp "$REDMI" "release/GIcode-v${VERSION}-Redmi9A-ARMv7.apk"
+          cp "$UNIVERSAL" "release/GIcode-v${VERSION}-Universal.apk"
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+          printf 'Version: %s\nSigning: Android debug key (testing only)\n' "$VERSION" > release/BUILD-INFO.txt
 
-      - name: Upload Redmi 9A APK
+      - name: Upload APKs and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: GIcode-v0.0.1-Redmi9A-ARMv7
-          path: release/GIcode-v0.0.1-Redmi9A-ARMv7.apk
+          name: GIcode-APKs-v${{ steps.version.outputs.value }}
+          path: release/*
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload Universal APK
-        uses: actions/upload-artifact@v4
+  publish-prerelease:
+    name: Publish clearly labelled testing pre-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified APK artifacts
+        uses: actions/download-artifact@v4
         with:
-          name: GIcode-v0.0.1-Universal
-          path: release/GIcode-v0.0.1-Universal.apk
-          if-no-files-found: error
-          retention-days: 30
+          name: GIcode-APKs-v${{ steps.version.outputs.value }}
+          path: release
 
-      - name: Upload checksums
-        uses: actions/upload-artifact@v4
-        with:
-          name: GIcode-SHA256SUMS
-          path: release/SHA256SUMS.txt
-          if-no-files-found: error
-
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub pre-release
         uses: softprops/action-gh-release@v2
         with:
-          name: GIcode ${{ github.ref_name }}
+          name: GIcode ${{ github.ref_name }} — testing build
+          prerelease: true
           generate_release_notes: true
+          body: |
+            **Testing pre-release.** These APKs are signed with the Android debug key and are not upgrade-safe production releases. A persistent private release keystore must be configured before stable production distribution.
           files: |
-            release/GIcode-v0.0.1-Redmi9A-ARMv7.apk
-            release/GIcode-v0.0.1-Universal.apk
+            release/*.apk
             release/SHA256SUMS.txt
+            release/BUILD-INFO.txt
